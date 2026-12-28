@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Xcode / build output
+build/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.ipa
+*.dSYM/
+*.mobileprovision
+*.p12
+*.cer
+.swiftpm/
+
+# Generated from project.yml by XcodeGen (run ./scripts/generate.sh)
+RTarr.xcodeproj/
+
+# Local overrides / signing config (e.g. RTARR_TEAM_ID=XXXXXXXXXX)
+.env
+.env.*

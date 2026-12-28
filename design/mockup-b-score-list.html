@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTarr · Direction B — Score-led list</title>
+<style>
+  :root{
+    --page:#E8E9ED; --ink:#111214; --muted:#5B5E67;
+    --b-bg:#F2F2F7; --b-text:#1C1C1E; --b-muted:#6C6C70; --b-line:rgba(60,60,67,.13);
+    --accent:#F0381F; --green:#34C759;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--page);color:var(--ink);
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+       -webkit-font-smoothing:antialiased}
+  svg.ic{display:block}
+
+  /* ---------- review chrome ---------- */
+  .banner{position:sticky;top:0;z-index:80;background:#111214;color:#fff;
+          padding:11px 24px;display:flex;gap:8px 18px;align-items:baseline;flex-wrap:wrap}
+  .banner b{font-size:13.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+  .banner span{font-size:13px;color:#A9ACB5}
+  .page{max-width:1400px;margin:0 auto;padding:26px 24px 72px}
+  .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-bottom:30px}
+  .intro h1{font-size:25px;line-height:1.2;letter-spacing:-.025em;margin:0 0 7px;font-weight:700}
+  .intro p{margin:0;max-width:720px;font-size:14px;color:#4D5058}
+  .legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12.5px;color:#4D5058;padding-bottom:3px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,414px);gap:44px 34px;justify-content:center}
+  .shot{margin:0;width:414px}
+  .cap{padding:12px 6px 0}
+  .cap .kicker{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#737680;margin-bottom:3px}
+  .cap b{display:block;font-size:15.5px;letter-spacing:-.01em}
+  .cap p{margin:4px 0 0;font-size:13px;line-height:1.45;color:#555861}
+  .cap p em{font-style:normal;font-weight:600;color:#2E3037}
+
+  /* ---------- phone frame ---------- */
+  .phone{width:414px;height:868px;padding:12px;border-radius:58px;flex:none;position:relative;
+         background:linear-gradient(145deg,#303033,#141416);
+         box-shadow:inset 0 0 0 1px #47474b,inset 0 0 0 3px #0c0c0e,0 36px 64px -28px rgba(16,18,24,.55)}
+  .screen{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;isolation:isolate;
+          background:var(--b-bg);color:var(--b-text);font-size:15px;line-height:1.3}
+  .status{position:absolute;top:0;left:0;right:0;height:54px;z-index:40;display:flex;align-items:center;
+          justify-content:space-between;padding:4px 26px 0 34px;pointer-events:none}
+  .status.dark{color:#1C1C1E}
+  .status .time{font-size:16px;font-weight:600;letter-spacing:-.01em;padding-left:4px}
+  .island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:118px;height:35px;border-radius:20px;background:#000}
+  .sig{display:flex;align-items:center;gap:6px}
+  .sig svg{display:block}
+  .home{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;
+        background:rgba(0,0,0,.55);z-index:70}
+  .view{position:absolute;inset:0;padding:58px 0 0;overflow:hidden}
+
+  /* ---------- poster art (stand-in for RT images) ---------- */
+  .poster{position:relative;overflow:hidden;background:#202126}
+  .poster::before{content:attr(data-initial);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+                  font-weight:800;font-size:132px;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.11)}
+  .poster::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+                 background:linear-gradient(180deg,rgba(0,0,0,0) 44%,rgba(0,0,0,.58) 100%)}
+  .poster .pt{position:absolute;left:7px;right:7px;top:50%;transform:translateY(-58%);z-index:2;text-align:center;
+              font-weight:800;font-size:13px;line-height:1.08;letter-spacing:.045em;text-transform:uppercase;
+              color:rgba(255,255,255,.94);text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .thumb::before{font-size:32px}
+  .thumb::after{background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.38) 100%)}
+  .p-dune3{background:radial-gradient(circle at 68% 26%,#FFD28A 0 13%,rgba(255,210,138,0) 14%),linear-gradient(165deg,#E08B3F 0%,#A9491F 48%,#341509 100%)}
+  .p-mrirr{background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 26px,rgba(255,255,255,.14) 26px 28px),radial-gradient(circle at 50% 26%,#43A96B 0 10%,rgba(67,169,107,0) 42%),linear-gradient(165deg,#1C6B45 0%,#0D3A25 55%,#061C12 100%)}
+  .p-debut{background:radial-gradient(ellipse at 50% 18%,#FFD6E3 0 7%,rgba(255,214,227,0) 8%),radial-gradient(circle at 50% 22%,#C44B7E 0%,rgba(196,75,126,0) 55%),linear-gradient(170deg,#7C2350 0%,#43132C 55%,#1B0710 100%)}
+  .p-werwulf{background:radial-gradient(circle at 72% 24%,#EFE3C2 0 10%,rgba(239,227,194,0) 11%),radial-gradient(circle at 30% 70%,rgba(70,120,120,.5),rgba(70,120,120,0) 55%),linear-gradient(160deg,#28494F 0%,#12262B 55%,#060C0E 100%)}
+  .p-rocky{background:radial-gradient(circle at 50% 64%,rgba(0,0,0,0) 0 24%,rgba(255,255,255,.2) 25% 26.5%,rgba(0,0,0,0) 28%),linear-gradient(160deg,#B53224 0%,#5A130E 55%,#1D0504 100%)}
+  .p-avengers{background:radial-gradient(circle at 50% 34%,#9A6CF0 0 9%,rgba(154,108,240,0) 10%),radial-gradient(circle at 50% 34%,rgba(154,108,240,.45) 0 30%,rgba(154,108,240,0) 55%),linear-gradient(165deg,#3F2A6E 0%,#1A0F33 55%,#090514 100%)}
+  .p-pickpocket{background:radial-gradient(circle at 70% 24%,#FFE3A1 0 8%,rgba(255,227,161,0) 9%),linear-gradient(160deg,#D7A53B 0%,#8A5A1C 55%,#2E1C09 100%)}
+  .p-holdovers{background:radial-gradient(circle at 30% 28%,#F3D9A4 0%,rgba(243,217,164,0) 45%),linear-gradient(160deg,#8A5A3B 0%,#4A2B19 55%,#1C0F08 100%)}
+  .p-spidey{background:radial-gradient(circle at 50% 36%,rgba(255,255,255,.25) 0 6%,rgba(255,255,255,0) 7%),linear-gradient(160deg,#C42A2A 0%,#641616 44%,#14265E 45%,#0A1536 100%)}
+  .p-raygunn{background:radial-gradient(circle at 50% 32%,#FFB45C 0 15%,rgba(255,180,92,0) 16%),radial-gradient(circle at 50% 32%,rgba(255,180,92,.35) 0 34%,rgba(255,180,92,0) 56%),linear-gradient(160deg,#1C7F8C 0%,#0B2C3A 60%,#06141C 100%)}
+  .p-cliff{background:radial-gradient(circle at 50% 62%,#F2A65A 0 12%,rgba(242,166,90,0) 13%),linear-gradient(180deg,#F2A65A 0%,#C65A3A 36%,#4A2142 66%,#150A1B 100%)}
+  .p-dune2{background:radial-gradient(circle at 30% 28%,#FFE0A6 0 12%,rgba(255,224,166,0) 13%),linear-gradient(160deg,#D59B58 0%,#8A4A20 55%,#341608 100%)}
+  .p-hp{background:radial-gradient(circle at 50% 30%,#FFD678 0 4%,rgba(255,214,120,0) 26%),linear-gradient(165deg,#6E1B2A 0%,#36101A 55%,#120509 100%)}
+  .p-badmonkey{background:radial-gradient(circle at 72% 24%,#FFD36A 0 10%,rgba(255,211,106,0) 11%),linear-gradient(165deg,#12857E 0%,#0B474B 55%,#062225 100%)}
+  .p-dexter{background:radial-gradient(circle at 50% 58%,rgba(220,30,30,.9) 0 6%,rgba(220,30,30,0) 32%),linear-gradient(165deg,#2E0B0D 0%,#140608 55%,#070203 100%)}
+  .p-from{background:radial-gradient(circle at 50% 30%,#8CB38A 0 7%,rgba(140,179,138,0) 8%),linear-gradient(165deg,#1D3A2B 0%,#0D1E16 55%,#050B08 100%)}
+  .p-phony{background:radial-gradient(circle at 50% 40%,#F4C430 0 20%,rgba(244,196,48,0) 21%),linear-gradient(160deg,#2E2E32 0%,#151517 60%,#0A0A0B 100%)}
+  .p-body{background:radial-gradient(circle at 68% 28%,#9DC2E8 0 10%,rgba(157,194,232,0) 11%),linear-gradient(165deg,#31465E 0%,#182534 55%,#080D14 100%)}
+  .p-severance{background:radial-gradient(circle at 50% 28%,#A8E3EC 0 7%,rgba(168,227,236,0) 26%),linear-gradient(90deg,rgba(255,90,70,0) 0 49%,rgba(255,90,70,.8) 49% 51%,rgba(255,90,70,0) 51%),linear-gradient(165deg,#0F5566 0%,#0A2C38 55%,#04121A 100%)}
+  .p-inception{background:radial-gradient(circle at 70% 24%,#F3C98A 0 9%,rgba(243,201,138,0) 10%),linear-gradient(170deg,#3B607B 0%,#1B3142 55%,#070D13 100%)}
+  .p-office{background:linear-gradient(165deg,#E9EFF4 0%,#B3C6D4 55%,#7390A5 100%)}
+  .p-office .pt{color:#1C2B36;text-shadow:none}
+  .p-officeuk{background:linear-gradient(165deg,#8A9A8C 0%,#4A5A50 55%,#1F2A24 100%)}
+  .p-prophecy{background:radial-gradient(circle at 50% 26%,#E7B95C 0 7%,rgba(231,185,92,0) 8%),radial-gradient(circle at 50% 26%,rgba(231,185,92,.3) 0 26%,rgba(231,185,92,0) 48%),linear-gradient(165deg,#2E2546 0%,#17122A 55%,#08060F 100%)}
+
+  /* ---------- browse list chrome ---------- */
+  .navbar{display:flex;align-items:flex-end;justify-content:space-between;padding:6px 20px 10px}
+  .h1{margin:0;font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.028em}
+  .circ{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid rgba(60,60,67,.14);color:#1C1C1E;
+        display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .circ svg{width:16px;height:16px}
+  .segwrap{padding:0 20px}
+  .seg{display:flex;padding:2px;border-radius:11px;background:#E3E3E9}
+  .seg span{flex:1;text-align:center;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:#3A3A3F;letter-spacing:-.005em;white-space:nowrap}
+  .seg .on{background:#fff;color:#111214;box-shadow:0 1px 4px rgba(0,0,0,.13)}
+  .meta{display:flex;justify-content:space-between;align-items:center;padding:11px 22px 9px;font-size:12.5px;color:var(--b-muted)}
+  .list{margin:0 16px;border-radius:16px;background:#fff;border:1px solid rgba(60,60,67,.08);box-shadow:0 1px 2px rgba(0,0,0,.03);overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--b-line)}
+  .row:last-child{border-bottom:0}
+  .row .thumb{width:52px;height:78px;border-radius:9px;flex:none}
+  .row .info{flex:1;min-width:0}
+  .row h3{margin:0 0 1px;font-size:15.5px;font-weight:650;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rsub{margin:0 0 6px;font-size:12.5px;color:var(--b-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-row{display:flex;gap:6px;align-items:center}
+  .sp2{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .sp2 svg{width:12px;height:12px}
+  .sp2.fresh{background:#FFEDE7;color:#C22F10}
+  .sp2.rotten{background:#E4F5E9;color:#1E8A45}
+  .sp2.aud{background:#FFF4D3;color:#8A6000}
+  .sp2.none{background:#EFEFF3;color:#72727A}
+  .qadd{width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid rgba(60,60,67,.22);color:#1C1C1E;
+        display:flex;align-items:center;justify-content:center;flex:none}
+  .qadd svg{width:15px;height:15px}
+  .qadd.done{background:var(--green);border-color:var(--green);color:#fff}
+  .qadd.busy{border:3px solid #E3E3E9;border-top-color:var(--accent);border-right-color:var(--accent)}
+
+  /* ---------- classic tab bar ---------- */
+  .tabbar2{position:absolute;left:0;right:0;bottom:0;height:86px;z-index:35;display:flex;align-items:flex-start;padding-top:9px;
+           background:rgba(250,250,252,.93);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+           border-top:1px solid rgba(60,60,67,.15)}
+  .tabbar2 a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:600;color:#8A8A90;text-decoration:none}
+  .tabbar2 a.on{color:var(--accent)}
+  .tabbar2 svg{width:23px;height:23px}
+
+  /* ---------- search (active) ---------- */
+  .searchrow{display:flex;align-items:center;gap:10px;padding:4px 16px 8px 20px}
+  .sfield{flex:1;height:38px;border-radius:11px;background:#E3E3E9;display:flex;align-items:center;gap:7px;padding:0 9px;font-size:16px;letter-spacing:-.01em}
+  .sfield > svg{width:17px;height:17px;color:#7C7C84;flex:none}
+  .sfield .q{flex:1}
+  .sfield .clear{width:18px;height:18px;border-radius:50%;background:#B4B4BC;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .sfield .clear svg{width:10px;height:10px}
+  .cancel{font-size:16px;color:var(--accent);font-weight:500;white-space:nowrap}
+
+  /* ---------- detail screens ---------- */
+  .dnav{display:flex;align-items:center;height:44px;padding:0 16px;margin-top:54px;position:relative}
+  .dback{display:inline-flex;align-items:center;gap:1px;font-size:16px;font-weight:500;color:var(--accent);letter-spacing:-.01em}
+  .dback svg{width:20px;height:20px;margin-left:-5px}
+  .dnav .dtitle{position:absolute;left:0;right:0;text-align:center;font-size:16px;font-weight:650;letter-spacing:-.012em;pointer-events:none}
+  .dcontent{padding:8px 16px 40px;overflow:hidden}
+  .mhead{display:flex;gap:14px;padding:0 4px}
+  .mhead .poster{width:98px;height:147px;border-radius:13px;flex:none;box-shadow:0 10px 22px rgba(0,0,0,.2)}
+  .mhead .poster .pt{font-size:13.5px}
+  .minfo{flex:1;min-width:0;padding-top:2px}
+  .minfo h2{margin:0 0 4px;font-size:23px;line-height:1.12;font-weight:700;letter-spacing:-.025em}
+  .mm1{margin:0 0 5px;font-size:13px;font-weight:600;color:#3A3A40}
+  .mm2{margin:0 0 2px;font-size:12.5px;color:var(--b-muted);line-height:1.35}
+  .mm3{margin:0;font-size:12.5px;color:var(--b-muted)}
+
+  .score2{display:flex;align-items:stretch;margin-top:12px;padding:12px 0;border-radius:16px;background:#fff;
+          border:1px solid rgba(60,60,67,.08);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .sc2{flex:1;display:flex;align-items:center;gap:9px;padding:0 12px;min-width:0}
+  .sc2 + .sc2{border-left:1px solid rgba(60,60,67,.12)}
+  .s2ico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+  .s2ico svg{width:18px;height:18px}
+  .s2ico.crit{background:#FFE9E3;color:#E23A1F}
+  .s2ico.aud{background:#FFF1CC;color:#B17A00}
+  .s2num{font-size:26px;line-height:1.05;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .s2lab{font-size:11.5px;font-weight:650;margin-top:1px}
+  .s2cnt{font-size:10.8px;color:#7C7C84;margin-top:1px}
+  .s2cf{font-size:10.2px;font-weight:700;color:#D9341D;margin-top:2px}
+
+  .match{margin-top:12px;padding:12px 13px;border-radius:16px;background:#fff;border:1px solid rgba(60,60,67,.08);box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .mhead2{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .kick{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7C7C84}
+  .auto{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:#E4F5E9;color:#1E8A45;font-size:10.5px;font-weight:650}
+  .auto svg{width:10px;height:10px}
+  .mrow{display:flex;align-items:center;gap:10px}
+  .mrow .thumb{width:36px;height:54px;border-radius:7px;flex:none}
+  .mrow .mt{flex:1;min-width:0}
+  .mrow b{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .mrow .mt span{display:block;font-size:11.8px;color:#7C7C84;margin-top:1px}
+  .change{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap;flex:none}
+  .mfacts{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(60,60,67,.1);font-size:12px}
+  .mfacts div{display:flex;justify-content:space-between;gap:6px;min-width:0}
+  .mfacts span{color:#7C7C84;white-space:nowrap}
+  .mfacts b{font-weight:600;white-space:nowrap}
+
+  .primary2{width:100%;height:50px;margin-top:12px;border-radius:15px;background:var(--accent);color:#fff;
+            display:flex;align-items:center;justify-content:center;gap:8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;
+            box-shadow:0 10px 20px rgba(240,56,31,.24)}
+  .primary2 svg{width:18px;height:18px}
+  .under{margin:7px 0 0;text-align:center;font-size:11.5px;color:#7C7C84}
+
+  .sec-h{margin:16px 4px 6px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7C7C84}
+  .syn2{margin:0 4px;font-size:13.5px;line-height:1.45;color:#3A3A40}
+  .syn2 b{font-weight:650;color:#1C1C1E}
+  .cast2{display:flex;flex-wrap:wrap;gap:6px;margin:9px 4px 0}
+  .cast2 span{padding:5px 9px;border-radius:999px;background:#E7E7ED;color:#3A3A40;font-size:11.5px;font-weight:550;white-space:nowrap}
+
+  .seasons2{margin-top:2px;border-radius:16px;background:#fff;border:1px solid rgba(60,60,67,.08);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .sr2{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--b-line);font-size:13.5px;font-weight:600}
+  .sr2:last-child{border-bottom:0}
+  .sr2 small{font-size:12px;font-weight:500;color:var(--b-muted)}
+  .sr2 .mon{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;color:#1E8A45}
+  .sr2 .mon svg{width:11px;height:11px}
+
+  /* ---------- snackbar ---------- */
+  .snack{position:absolute;left:16px;right:16px;bottom:98px;z-index:40;display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:16px;
+         background:#1C1C1E;color:#fff;box-shadow:0 18px 36px rgba(0,0,0,.3)}
+  .snack .ok{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+  .snack .ok svg{width:13px;height:13px}
+  .snack .st{flex:1;min-width:0}
+  .snack b{display:block;font-size:13px;font-weight:650;letter-spacing:-.005em}
+  .snack small{display:block;font-size:11.3px;color:#B5B5BC;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snack > svg{width:14px;height:14px;color:#8E8E93;flex:none}
+
+  /* ---------- match sheet ---------- */
+  .dimmed{filter:blur(2.5px);pointer-events:none}
+  .scrim{position:absolute;inset:0;z-index:36;background:rgba(10,10,14,.34)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:45;padding:10px 20px 38px;border-radius:30px 30px 0 0;
+         background:rgba(250,250,252,.98);box-shadow:0 -26px 60px rgba(0,0,0,.28);border-top:1px solid rgba(255,255,255,.6)}
+  .grab{width:38px;height:5px;border-radius:3px;background:#C7C7CE;margin:0 auto 15px}
+  .sheet h2{margin:0 0 3px;font-size:21px;font-weight:700;letter-spacing:-.022em}
+  .ssub{margin:0 0 14px;font-size:13px;color:var(--b-muted)}
+  .cand{position:relative;display:flex;align-items:center;gap:11px;padding:11px 12px;margin-bottom:10px;border-radius:18px;
+        background:#F2F2F7;border:1.5px solid transparent}
+  .cand.sel{border-color:var(--accent);background:#FFF3EF}
+  .cand .thumb{width:48px;height:72px;border-radius:10px;flex:none}
+  .cand .cinfo{flex:1;min-width:0}
+  .cand h3{margin:0 0 2px;font-size:15px;font-weight:650;letter-spacing:-.012em}
+  .cmeta{margin:0 0 4px;font-size:11.5px;font-weight:600;color:#7C7C84}
+  .cdesc{margin:0;font-size:12px;line-height:1.36;color:#6C6C70;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cand .badge{position:absolute;top:-9px;right:12px;z-index:2;background:var(--accent);color:#fff;font-size:9.5px;font-weight:750;
+               letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+  .radio{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(60,60,67,.28);display:flex;align-items:center;justify-content:center;flex:none;color:transparent;background:#fff}
+  .cand.sel .radio{background:var(--accent);border-color:var(--accent);color:#fff}
+  .radio svg{width:12px;height:12px}
+  .foot{margin:8px 0 0;text-align:center;font-size:11.5px;color:#7C7C84}
+  .none{display:block;text-align:center;font-size:13px;font-weight:500;color:#6C6C70;margin-top:11px}
+
+  /* ---------- settings ---------- */
+  .slabel{margin:16px 30px 7px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7C7C84}
+  .slabel:first-of-type{margin-top:4px}
+  .group2{margin:0 16px;border-radius:16px;background:#fff;border:1px solid rgba(60,60,67,.08);box-shadow:0 1px 2px rgba(0,0,0,.03);overflow:hidden}
+  .grow2{display:flex;align-items:center;gap:11px;min-height:46px;padding:9px 13px;border-bottom:1px solid var(--b-line)}
+  .grow2:last-child{border-bottom:0}
+  .rlab{flex:1;font-size:14.5px;font-weight:500;letter-spacing:-.008em}
+  .rval{font-size:13.5px;color:#7C7C84;white-space:nowrap}
+  .rchev{width:13px;height:13px;color:#B0B0B8;flex:none}
+  .tile{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+  .tile svg{width:18px;height:18px}
+  .tile.sonarr{background:linear-gradient(180deg,#3E9BFF,#1E6FE0)}
+  .tile.radarr{background:linear-gradient(180deg,#FFD24A,#E0A100);color:#2A1E00}
+  .svc{flex:1;min-width:0}
+  .svc b{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+  .svc span{display:block;margin-top:1px;font-size:12px;color:#7C7C84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill-ok{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:#E4F5E9;color:#1E8A45;font-size:11px;font-weight:650;white-space:nowrap}
+  .pill-ok i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .tog{width:44px;height:27px;border-radius:999px;background:var(--green);position:relative;flex:none}
+  .tog::after{content:"";position:absolute;top:2px;right:2px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.22)}
+  .fine{margin:14px 30px 0;font-size:11px;line-height:1.45;color:#8A8A90}
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 15h4.5M16.5 9H21M16.5 15H21"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="13" rx="2.6"/><path d="M8 20.5h8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="M20 20l-3.6-3.6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.2"/><circle cx="9" cy="16.5" r="2.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5v15M7 4.5L4 7.7M7 4.5l3 3.2M17 19.5v-15M17 19.5l-3-3.2M17 19.5l3-3.2"/></symbol>
+  <symbol id="i-tomato" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7.4c-4 0-7.2 2.9-7.2 6.6 0 3.6 3.1 6.2 7.2 6.2s7.2-2.6 7.2-6.2c0-3.7-3.2-6.6-7.2-6.6z"/><path fill="currentColor" d="M12 7.4c-.1-2 1.3-3.7 3.4-3.9-.3 1.6-1.5 3-3.4 3.3M12 7.4c-.6-1.4-2-2.3-3.6-2.2.5 1.2 1.8 2.2 3.6 2.6"/></symbol>
+  <symbol id="i-popcorn" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 9.4h10.8l-1.3 10.4H7.9z"/><circle cx="8.8" cy="7.3" r="2.2" fill="currentColor"/><circle cx="12.1" cy="6.2" r="2.3" fill="currentColor"/><circle cx="15.3" cy="7.6" r="2.1" fill="currentColor"/></symbol>
+</svg>
+
+<div class="banner">
+  <b>RTarr · Direction B — Score-led list</b>
+  <span>Dense, scannable rows with both scores visible. Adding happens straight from the list with ⊕; the detail screen previews the Radarr/Sonarr match before you confirm.</span>
+</div>
+
+<main class="page">
+  <div class="intro">
+    <div>
+      <h1>Same one-tap add, organised around the score list.</h1>
+      <p>Every row shows poster, title, Tomatometer and Popcornmeter, with a quick-add button on the right — no need to open a detail screen. The detail screen is where the auto-match is shown before tapping Add. Posters are stand-in art; titles and scores are real RT data from today.</p>
+    </div>
+    <div class="legend">
+      <span><i style="background:#C22F10"></i>Tomatometer (critics)</span>
+      <span><i style="background:#B17A00"></i>Popcornmeter (audience)</span>
+      <span><i style="background:#1E8A45"></i>Rotten &lt; 60%</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ============ B1 · MOVIES LIST ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view">
+          <div class="navbar"><h1 class="h1">Movies</h1><span class="circ"><svg class="ic"><use href="#i-sort"/></svg></span></div>
+          <div class="segwrap"><div class="seg"><span class="on">In Theaters</span><span>At Home</span><span>Coming Soon</span></div></div>
+          <div class="meta"><span>Sorted by newest</span><span>Updated 9:41</span></div>
+
+          <div class="list">
+            <div class="row">
+              <div class="poster p-dune3 thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune: Part Three</h3><p class="rsub">2026 · Sci-Fi</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>77%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>88%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-mrirr thumb" data-initial="M"></div>
+              <div class="info"><h3>Mr. Irrelevant</h3><p class="rsub">2026 · Comedy</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>91%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>97%</span></div></div>
+              <span class="qadd done"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-debut thumb" data-initial="T"></div>
+              <div class="info"><h3>The Debut</h3><p class="rsub">2026 · Drama</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>92%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>81%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-werwulf thumb" data-initial="W"></div>
+              <div class="info"><h3>Werwulf</h3><p class="rsub">2026 · Horror</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>80%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>77%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-rocky thumb" data-initial="I"></div>
+              <div class="info"><h3>I Play Rocky</h3><p class="rsub">2026 · Drama</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>87%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>98%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-avengers thumb" data-initial="A"></div>
+              <div class="info"><h3>Avengers: Doomsday</h3><p class="rsub">2026 · Action</p>
+                <div class="sp-row"><span class="sp2 rotten"><svg><use href="#i-tomato"/></svg>39%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>80%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tabbar2">
+          <a class="on"><svg class="ic"><use href="#i-film"/></svg>Movies</a>
+          <a><svg class="ic"><use href="#i-tv"/></svg>TV</a>
+          <a><svg class="ic"><use href="#i-search"/></svg>Search</a>
+          <a><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+        </nav>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">01 · Movies — browse</span><b>Score-led list with quick-add</b>
+        <p>Segmented control switches RT browse lists. Each row carries both scores and a <em>⊕ that adds straight to Radarr</em>; Mr. Irrelevant shows the added ✓ state.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B2 · TV LIST ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view">
+          <div class="navbar"><h1 class="h1">TV Shows</h1><span class="circ"><svg class="ic"><use href="#i-sort"/></svg></span></div>
+          <div class="segwrap"><div class="seg"><span class="on">Popular</span><span>Newest</span></div></div>
+          <div class="meta"><span>Popular this week</span><span>Updated 9:41</span></div>
+
+          <div class="list">
+            <div class="row">
+              <div class="poster p-hp thumb" data-initial="H"></div>
+              <div class="info"><h3>Harry Potter and the Philosopher's Stone</h3><p class="rsub">TV series · Latest episode Dec 25</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>78%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>82%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-badmonkey thumb" data-initial="B"></div>
+              <div class="info"><h3>Bad Monkey</h3><p class="rsub">TV series · Latest episode Dec 23</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>96%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>84%</span></div></div>
+              <span class="qadd done"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-dexter thumb" data-initial="D"></div>
+              <div class="info"><h3>Dexter: Resurrection</h3><p class="rsub">TV series · Latest episode Dec 25</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>90%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>92%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-from thumb" data-initial="F"></div>
+              <div class="info"><h3>From</h3><p class="rsub">TV series</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>96%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>76%</span></div></div>
+              <span class="qadd busy"></span>
+            </div>
+            <div class="row">
+              <div class="poster p-phony thumb" data-initial="P"></div>
+              <div class="info"><h3>Phony</h3><p class="rsub">TV series · Latest episode Dec 1</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>95%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>79%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-body thumb" data-initial="T"></div>
+              <div class="info"><h3>The Body</h3><p class="rsub">TV series · Latest episode Nov 11</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>88%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>92%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tabbar2">
+          <a><svg class="ic"><use href="#i-film"/></svg>Movies</a>
+          <a class="on"><svg class="ic"><use href="#i-tv"/></svg>TV</a>
+          <a><svg class="ic"><use href="#i-search"/></svg>Search</a>
+          <a><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+        </nav>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">02 · TV — browse</span><b>Inline add states, right on the row</b>
+        <p>TV rows add to Sonarr. The ⊕ shows progress in place — spinner while adding (From), ✓ once added (Bad Monkey). Show year and TVDB id come from Sonarr's lookup, not from RT's "latest episode" date.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B3 · SEARCH ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view">
+          <div class="searchrow">
+            <div class="sfield"><svg class="ic"><use href="#i-search"/></svg><span class="q">dune</span><span class="clear"><svg class="ic"><use href="#i-x"/></svg></span></div>
+            <span class="cancel">Cancel</span>
+          </div>
+          <div class="segwrap" style="padding:0 16px"><div class="seg"><span class="on">All</span><span>Movies</span><span>TV Shows</span></div></div>
+          <div class="meta"><span>6 results</span><span>Movies &amp; TV</span></div>
+
+          <div class="list">
+            <div class="row">
+              <div class="poster p-dune2 thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune: Part Two</h3><p class="rsub">Movie · 2024</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>92%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>95%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-dune3 thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune: Part Three</h3><p class="rsub">Movie · 2026</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>77%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>88%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster thumb" data-initial="D" style="background:linear-gradient(160deg,#8A6A45,#2E1F12)"></div>
+              <div class="info"><h3>Dune</h3><p class="rsub">Movie · 2021</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>83%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>90%</span></div></div>
+              <span class="qadd done"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-prophecy thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune: Prophecy</h3><p class="rsub">TV series · 2024</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>64%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>63%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-pickpocket thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune</h3><p class="rsub">Movie · 1984</p>
+                <div class="sp-row"><span class="sp2 rotten"><svg><use href="#i-tomato"/></svg>37%</span><span class="sp2 none">No audience score</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-holdovers thumb" data-initial="J"></div>
+              <div class="info"><h3>Jodorowsky's Dune</h3><p class="rsub">Movie · 2013</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>97%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tabbar2">
+          <a><svg class="ic"><use href="#i-film"/></svg>Movies</a>
+          <a><svg class="ic"><use href="#i-tv"/></svg>TV</a>
+          <a class="on"><svg class="ic"><use href="#i-search"/></svg>Search</a>
+          <a><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+        </nav>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">03 · Search</span><b>Mixed results, typed by target</b>
+        <p>Movie rows add to Radarr, TV rows to Sonarr (Dune: Prophecy). Missing scores read as a neutral chip instead of a fake number.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B4 · MOVIE DETAIL + MATCH PREVIEW ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view" style="padding-top:0">
+          <div class="dnav"><span class="dback"><svg class="ic"><use href="#i-back"/></svg>Movies</span><span class="dtitle">Inception</span></div>
+          <div class="dcontent">
+            <div class="mhead">
+              <div class="poster p-inception thumb" data-initial="I" style="width:98px;height:147px;border-radius:13px;box-shadow:0 10px 22px rgba(0,0,0,.2)"><span class="pt">Inception</span></div>
+              <div class="minfo">
+                <h2>Inception</h2>
+                <p class="mm1">2010 · PG-13 · 2h 28m</p>
+                <p class="mm2">Sci-Fi, Mystery &amp; Thriller, Action</p>
+                <p class="mm3">Directed by Christopher Nolan</p>
+              </div>
+            </div>
+
+            <div class="score2">
+              <div class="sc2">
+                <span class="s2ico crit"><svg><use href="#i-tomato"/></svg></span>
+                <div><div class="s2num">86%</div><div class="s2lab">Tomatometer</div><div class="s2cnt">364 reviews</div><div class="s2cf">Certified Fresh</div></div>
+              </div>
+              <div class="sc2">
+                <span class="s2ico aud"><svg><use href="#i-popcorn"/></svg></span>
+                <div><div class="s2num">91%</div><div class="s2lab">Popcornmeter</div><div class="s2cnt">Verified audience</div></div>
+              </div>
+            </div>
+
+            <div class="match">
+              <div class="mhead2"><span class="kick">Match in Radarr</span><span class="auto"><svg class="ic"><use href="#i-check"/></svg>Auto-matched</span></div>
+              <div class="mrow">
+                <div class="poster p-inception thumb" data-initial="I"></div>
+                <div class="mt"><b>Inception (2010)</b><span>TMDB 27205</span></div>
+                <span class="change">Change</span>
+              </div>
+              <div class="mfacts">
+                <div><span>Quality</span><b>HD-1080p</b></div>
+                <div><span>Root</span><b>/movies</b></div>
+                <div><span>Availability</span><b>Released</b></div>
+                <div><span>Search on add</span><b>On</b></div>
+              </div>
+            </div>
+
+            <div class="primary2"><svg class="ic"><use href="#i-plus"/></svg>Add to Radarr</div>
+            <p class="under">Uses your defaults · change in Settings</p>
+
+            <div class="sec-h">Synopsis</div>
+            <p class="syn2"><b>A thief who steals corporate secrets through dream-sharing technology</b> is given the inverse task of planting an idea into the mind of a C.E.O.</p>
+            <div class="cast2"><span>Leonardo DiCaprio</span><span>Joseph Gordon-Levitt</span><span>Elliot Page</span><span>Tom Hardy</span></div>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">04 · Movie detail</span><b>The match is visible before you commit</b>
+        <p>Header + side-by-side scores, then a “Match in Radarr” card showing exactly what will be added (TMDB 27205) and the defaults that apply. <em>Change</em> opens the same picker as 07.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B5 · TV DETAIL + MATCH PREVIEW ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view" style="padding-top:0">
+          <div class="dnav"><span class="dback"><svg class="ic"><use href="#i-back"/></svg>TV Shows</span><span class="dtitle">Severance</span></div>
+          <div class="dcontent">
+            <div class="mhead">
+              <div class="poster p-severance thumb" data-initial="S" style="width:98px;height:147px;border-radius:13px;box-shadow:0 10px 22px rgba(0,0,0,.2)"><span class="pt">Severance</span></div>
+              <div class="minfo">
+                <h2>Severance</h2>
+                <p class="mm1">2022 · TV-MA · 2 seasons</p>
+                <p class="mm2">Drama, Mystery &amp; Thriller, Sci-Fi</p>
+                <p class="mm3">Created by Dan Erickson</p>
+              </div>
+            </div>
+
+            <div class="score2">
+              <div class="sc2">
+                <span class="s2ico crit"><svg><use href="#i-tomato"/></svg></span>
+                <div><div class="s2num">95%</div><div class="s2lab">Tomatometer</div><div class="s2cnt">242 reviews</div><div class="s2cf">Certified Fresh</div></div>
+              </div>
+              <div class="sc2">
+                <span class="s2ico aud"><svg><use href="#i-popcorn"/></svg></span>
+                <div><div class="s2num">80%</div><div class="s2lab">Popcornmeter</div><div class="s2cnt">Verified audience</div></div>
+              </div>
+            </div>
+
+            <div class="match">
+              <div class="mhead2"><span class="kick">Match in Sonarr</span><span class="auto"><svg class="ic"><use href="#i-check"/></svg>Auto-matched</span></div>
+              <div class="mrow">
+                <div class="poster p-severance thumb" data-initial="S"></div>
+                <div class="mt"><b>Severance (2022)</b><span>TVDB 371980</span></div>
+                <span class="change">Change</span>
+              </div>
+              <div class="mfacts">
+                <div><span>Monitor</span><b>All seasons</b></div>
+                <div><span>Root</span><b>/tv</b></div>
+                <div><span>Search missing</span><b>On</b></div>
+                <div><span>Season folders</span><b>On</b></div>
+              </div>
+            </div>
+
+            <div class="primary2"><svg class="ic"><use href="#i-plus"/></svg>Add to Sonarr</div>
+            <p class="under">Uses your defaults · change in Settings</p>
+
+            <div class="sec-h">Seasons</div>
+            <div class="seasons2">
+              <div class="sr2"><span>Season 1</span><small>9 episodes</small><span class="mon"><svg class="ic"><use href="#i-check"/></svg>Monitored</span></div>
+              <div class="sr2"><span>Season 2</span><small>10 episodes</small><span class="mon"><svg class="ic"><use href="#i-check"/></svg>Monitored</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">05 · TV detail</span><b>Sonarr match, seasons, one button</b>
+        <p>Same pattern for TV: the Sonarr match card shows TVDB 371980 and the monitoring defaults; the season list below confirms what “All seasons” will monitor.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B6 · QUICK-ADD RESULT ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view">
+          <div class="navbar"><h1 class="h1">Movies</h1><span class="circ"><svg class="ic"><use href="#i-sort"/></svg></span></div>
+          <div class="segwrap"><div class="seg"><span class="on">In Theaters</span><span>At Home</span><span>Coming Soon</span></div></div>
+          <div class="meta"><span>Sorted by newest</span><span>Updated 9:41</span></div>
+
+          <div class="list">
+            <div class="row">
+              <div class="poster p-dune3 thumb" data-initial="D"></div>
+              <div class="info"><h3>Dune: Part Three</h3><p class="rsub">2026 · Sci-Fi</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>77%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>88%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-mrirr thumb" data-initial="M"></div>
+              <div class="info"><h3>Mr. Irrelevant</h3><p class="rsub">2026 · Comedy</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>91%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>97%</span></div></div>
+              <span class="qadd done"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-debut thumb" data-initial="T"></div>
+              <div class="info"><h3>The Debut</h3><p class="rsub">2026 · Drama</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>92%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>81%</span></div></div>
+              <span class="qadd done"><svg class="ic"><use href="#i-check"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-werwulf thumb" data-initial="W"></div>
+              <div class="info"><h3>Werwulf</h3><p class="rsub">2026 · Horror</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>80%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>77%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-rocky thumb" data-initial="I"></div>
+              <div class="info"><h3>I Play Rocky</h3><p class="rsub">2026 · Drama</p>
+                <div class="sp-row"><span class="sp2 fresh"><svg><use href="#i-tomato"/></svg>87%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>98%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-avengers thumb" data-initial="A"></div>
+              <div class="info"><h3>Avengers: Doomsday</h3><p class="rsub">2026 · Action</p>
+                <div class="sp-row"><span class="sp2 rotten"><svg><use href="#i-tomato"/></svg>39%</span><span class="sp2 aud"><svg><use href="#i-popcorn"/></svg>80%</span></div></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="snack">
+          <span class="ok"><svg class="ic"><use href="#i-check"/></svg></span>
+          <span class="st"><b>Added to Radarr · searching now</b><small>The Debut (2026) · HD-1080p · /movies</small></span>
+          <svg class="ic"><use href="#i-chev"/></svg>
+        </div>
+
+        <nav class="tabbar2">
+          <a class="on"><svg class="ic"><use href="#i-film"/></svg>Movies</a>
+          <a><svg class="ic"><use href="#i-tv"/></svg>TV</a>
+          <a><svg class="ic"><use href="#i-search"/></svg>Search</a>
+          <a><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+        </nav>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">06 · Quick-add result</span><b>Added without leaving the list</b>
+        <p>The row’s ⊕ flips to ✓ and a snackbar confirms what was added and with which defaults. If the server is unreachable or lookup fails, the same bar turns red-tinted with <em>Retry</em>.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B7 · MATCH SHEET ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view dimmed" aria-hidden="true">
+          <div class="searchrow">
+            <div class="sfield"><svg class="ic"><use href="#i-search"/></svg><span class="q">the office</span></div>
+            <span class="cancel">Cancel</span>
+          </div>
+          <div class="segwrap" style="padding:0 16px"><div class="seg"><span class="on">All</span><span>Movies</span><span>TV Shows</span></div></div>
+          <div class="meta"><span>Results</span><span>Movies &amp; TV</span></div>
+          <div class="list">
+            <div class="row">
+              <div class="poster p-office thumb" data-initial="T"></div>
+              <div class="info"><h3>The Office (US)</h3><p class="rsub">TV series · 2005</p></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+            <div class="row">
+              <div class="poster p-officeuk thumb" data-initial="T"></div>
+              <div class="info"><h3>The Office (UK)</h3><p class="rsub">TV series · 2001</p></div>
+              <span class="qadd"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <div class="scrim"></div>
+
+        <div class="sheet">
+          <div class="grab"></div>
+          <h2>Choose the right show</h2>
+          <p class="ssub">Sonarr found 2 matches for “The Office”</p>
+
+          <div class="cand sel">
+            <span class="badge">Best match</span>
+            <div class="poster p-office thumb" data-initial="T"></div>
+            <div class="cinfo">
+              <h3>The Office (US)</h3>
+              <p class="cmeta">2005 · TVDB 73244</p>
+              <p class="cdesc">A mockumentary on a group of typical office workers, where the workday consists of ego clashes, inappropriate behavior, and tedium.</p>
+            </div>
+            <span class="radio"><svg class="ic"><use href="#i-check"/></svg></span>
+          </div>
+
+          <div class="cand">
+            <div class="poster p-officeuk thumb" data-initial="T"></div>
+            <div class="cinfo">
+              <h3>The Office (UK)</h3>
+              <p class="cmeta">2001 · TVDB 78107</p>
+              <p class="cdesc">The story of an office that faces closure when the company decides to downsize its branches, followed by a documentary crew.</p>
+            </div>
+            <span class="radio"><svg class="ic"><use href="#i-check"/></svg></span>
+          </div>
+
+          <div class="primary2"><svg class="ic"><use href="#i-plus"/></svg>Add The Office (US) to Sonarr</div>
+          <p class="foot">Monitor all seasons · Search missing episodes</p>
+          <span class="none">None of these</span>
+        </div>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">07 · Disambiguation</span><b>Picker only when lookup is ambiguous</b>
+        <p>Opens in place of the quick-add when Sonarr/Radarr return more than one plausible hit. Best title + year match is preselected; a confident match never shows this.</p>
+      </figcaption>
+    </figure>
+
+    <!-- ============ B8 · SETTINGS ============ -->
+    <figure class="shot">
+      <div class="phone"><div class="screen">
+        <div class="status dark"><span class="time">9:41</span><div class="island"></div><span class="sig">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3.5" width="3" height="8.5" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/></svg>
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a10.5 10.5 0 0 1 14.6 0"/><path d="M3.7 6.9a6.9 6.9 0 0 1 9.6 0"/><path d="M6.1 9.5a3.2 3.2 0 0 1 4.8 0"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.6" y="0.6" width="23" height="11.8" rx="3.6" stroke="currentColor" stroke-opacity=".4"/><rect x="2.4" y="2.4" width="19.4" height="8.2" rx="2.2" fill="currentColor"/><path d="M25.2 4.4v4.2" stroke="currentColor" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span></div>
+
+        <div class="view">
+          <div class="navbar"><h1 class="h1">Settings</h1></div>
+
+          <div class="slabel">Services</div>
+          <div class="group2">
+            <div class="grow2">
+              <span class="tile sonarr"><svg class="ic"><use href="#i-tv"/></svg></span>
+              <div class="svc"><b>Sonarr</b><span>sonarr.home:8989 · v4.0.15</span></div>
+              <span class="pill-ok"><i></i>Connected</span><svg class="rchev ic"><use href="#i-chev"/></svg>
+            </div>
+            <div class="grow2">
+              <span class="tile radarr"><svg class="ic"><use href="#i-film"/></svg></span>
+              <div class="svc"><b>Radarr</b><span>radarr.home:7878 · v5.2.0</span></div>
+              <span class="pill-ok"><i></i>Connected</span><svg class="rchev ic"><use href="#i-chev"/></svg>
+            </div>
+          </div>
+
+          <div class="slabel">Add defaults</div>
+          <div class="group2">
+            <div class="grow2"><span class="rlab">Sonarr · Monitor</span><span class="rval">All seasons</span><svg class="rchev ic"><use href="#i-chev"/></svg></div>
+            <div class="grow2"><span class="rlab">Sonarr · Search missing</span><span class="tog"></span></div>
+            <div class="grow2"><span class="rlab">Radarr · Minimum availability</span><span class="rval">Released</span><svg class="rchev ic"><use href="#i-chev"/></svg></div>
+            <div class="grow2"><span class="rlab">Radarr · Search on add</span><span class="tog"></span></div>
+            <div class="grow2"><span class="rlab">Quality profiles</span><span class="rval">HD-1080p</span><svg class="rchev ic"><use href="#i-chev"/></svg></div>
+            <div class="grow2"><span class="rlab">Root folders</span><span class="rval">/tv · /movies</span><svg class="rchev ic"><use href="#i-chev"/></svg></div>
+          </div>
+
+          <div class="slabel">Rotten Tomatoes</div>
+          <div class="group2">
+            <div class="grow2"><span class="rlab">Source</span><span class="rval">On-device scrape</span></div>
+            <div class="grow2"><span class="rlab">Cache</span><span class="rval">12 hours</span><svg class="rchev ic"><use href="#i-chev"/></svg></div>
+          </div>
+          <p class="fine">Personal use only. Scores &amp; posters © Rotten Tomatoes. API keys are stored in the iOS Keychain.</p>
+        </div>
+
+        <nav class="tabbar2">
+          <a><svg class="ic"><use href="#i-film"/></svg>Movies</a>
+          <a><svg class="ic"><use href="#i-tv"/></svg>TV</a>
+          <a><svg class="ic"><use href="#i-search"/></svg>Search</a>
+          <a class="on"><svg class="ic"><use href="#i-sliders"/></svg>Settings</a>
+        </nav>
+        <div class="home"></div>
+      </div></div>
+      <figcaption class="cap"><span class="kicker">08 · Settings</span><b>Connections and add defaults</b>
+        <p>Native grouped form: service rows with live connection status, then the defaults every add uses (monitor, search, availability, profiles, root folders) picked from Sonarr/Radarr's own lists.</p>
+      </figcaption>
+    </figure>
+
+  </div>
+</main>
+</body>
+</html>

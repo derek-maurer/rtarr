@@ -1,0 +1,89 @@
+name: RTarr
+options:
+  bundleIdPrefix: app.rtarr
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    CODE_SIGN_STYLE: Automatic
+    # Your Apple Developer team for on-device signing. Kept out of the repo: set it locally in
+    # .env.local (RTARR_TEAM_ID=XXXXXXXXXX, gitignored) and generate with ./scripts/generate.sh.
+    DEVELOPMENT_TEAM: ${RTARR_TEAM_ID}
+
+targets:
+  RTarr:
+    type: application
+    platform: iOS
+    sources:
+      - path: RTarr
+    info:
+      path: RTarr/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: RTarr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: RTarr connects to your Sonarr and Radarr servers on your local network.
+        # Personal, sideloaded app: Sonarr/Radarr are usually reached over plain HTTP (LAN, Tailscale, or a reverse proxy).
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.rtarr.ios
+        PRODUCT_NAME: RTarr
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1.0"
+
+  RTarrTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: RTarrTests
+    dependencies:
+      - target: RTarr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.rtarr.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  RTarrUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: RTarrUITests
+    dependencies:
+      - target: RTarr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.rtarr.ios.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: RTarr
+
+schemes:
+  RTarr:
+    build:
+      targets:
+        RTarr: all
+        RTarrTests: [test]
+        RTarrUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - RTarrTests
+        - RTarrUITests
